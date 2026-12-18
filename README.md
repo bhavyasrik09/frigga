@@ -174,7 +174,7 @@ Base URL: `/api` — Protected routes require header `Authorization: Bearer <tok
 ### 1. Clone the Repository
 ```bash
 git clone https://github.com/bhavyasrik09/frigga.git
-cd frigga/DevTrack
+cd frigga
 ```
 
 ### 2. Install Dependencies
@@ -317,13 +317,13 @@ npm run build
 2. Allow Render outbound IPs (or `0.0.0.0/0` with strong credentials) in **Network Access**.
 
 ### Backend (Render)
-1. Create a **Web Service** pointing to `DevTrack/server`.
+1. Create a **Web Service** pointing to **Root Directory:** `server`.
 2. **Build Command:** `npm install`
 3. **Start Command:** `npm start`
 4. Set environment variables: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_URL`.
 
 ### Frontend (Vercel)
-1. Import the repository in Vercel with **Root Directory** set to `DevTrack/client`.
+1. Import the repository in Vercel with **Root Directory** set to `client`.
 2. **Framework Preset:** `Vite` (`npm run build`, output `dist`).
 3. [client/vercel.json](client/vercel.json) handles SPA route rewrites.
 4. Set `VITE_API_BASE_URL` to your Render API URL (`https://<service>.onrender.com/api`).
