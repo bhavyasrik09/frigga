@@ -1,8 +1,13 @@
 import axios from 'axios';
 import { tokenStorage } from '../utils/tokenStorage';
 
+const configuredBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+  configuredBaseUrl || (import.meta.env.DEV ? 'http://localhost:5000/api' : '/api');
+
+if (import.meta.env.PROD && !configuredBaseUrl) {
+  console.warn('[DevTrack] VITE_API_BASE_URL is not configured for this production build.');
+}
 
 let unauthorizedHandler = null;
 
