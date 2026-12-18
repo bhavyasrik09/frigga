@@ -7,6 +7,12 @@ DevTrack is a full-stack SaaS-style developer issue and project tracking applica
 
 ---
 
+## Problem Statement
+
+Early-stage engineering teams and student developer squads often coordinate tasks, bug reports, and project ownership across fragmented spreadsheets or chat threads. Without structured issue keys, reproducible bug metadata, membership-scoped permissions, and automated audit logs, defects are easily lost or reassigned without traceability. DevTrack solves this by unifying project workspaces, sequential issue tracking, Kanban status transitions, threaded discussions, and live analytics in a single role-aware web application.
+
+---
+
 ## Key Features
 
 - **Authentication & Authorization:** User registration and login with `bcryptjs` password hashing (`cost: 12`), `HS256` JWT authentication, protected frontend/backend routes, and role-based permissions (`admin`, `manager`, `developer`).
@@ -16,6 +22,17 @@ DevTrack is a full-stack SaaS-style developer issue and project tracking applica
 - **Dashboard & Analytics:** MongoDB `$facet` aggregations powering live KPI cards, Recharts status & priority distribution charts, assigned tasks, recent projects, and recent workspace activity.
 - **Comments & Activity History:** Task discussion threads with author/manager/admin moderation, plus automated, paginated audit trails for project, task, assignment, priority, status, and comment events.
 - **Security & UI Polish:** Helmet security headers, strict CORS allowlist, `express-rate-limit` on auth/API routes, NoSQL `$`/`.` operator sanitization, global toast notifications, responsive mobile/tablet/desktop layout, and persistent Light/Dark mode.
+
+---
+
+## Screenshots
+
+Add screenshots from your deployed or local instance here before final submission:
+
+- `Dashboard (Light & Dark Mode)` — *Add screenshot after deployment*
+- `Projects & Member Management` — *Add screenshot after deployment*
+- `Kanban Board` — *Add screenshot after deployment*
+- `Task Details, Comments & Activity Timeline` — *Add screenshot after deployment*
 
 ---
 
@@ -41,14 +58,24 @@ DevTrack is a full-stack SaaS-style developer issue and project tracking applica
 
 ---
 
-## Architecture Overview
+## Application Architecture
 
-DevTrack uses a decoupled client–server architecture with an MVC-organized Express backend:
+DevTrack uses a decoupled client–server architecture:
+- **Client (`client/`):** React SPA communicating over HTTPS/REST using Axios with Bearer JWT headers and automatic `401` session handling.
+- **Server (`server/`):** Express REST API structured around MVC layers (`routes` → `validators` / `middleware` → `controllers` → `services` → `models`) with centralized error handling (`AppError`, `asyncHandler`, `errorMiddleware`).
+- **Database:** MongoDB Atlas accessed via Mongoose ODM with schema validation, collection references, and `$facet` aggregation pipelines.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SECURITY.md](docs/SECURITY.md) for full details.
+
+---
+
+## Folder Structure
 
 ```text
 DevTrack/
 ├── client/                  # React + Vite SPA (Vercel)
 │   ├── e2e/                 # Playwright E2E specs & isolated test backend harness
+│   ├── vercel.json          # SPA rewrite rules for React Router
 │   └── src/
 │       ├── components/      # Reusable UI primitives, Kanban, modals, nav, route guards
 │       ├── context/         # AuthContext, ThemeContext, ToastContext
@@ -73,63 +100,23 @@ DevTrack/
     └── TESTING.md           # Jest & Playwright test reports
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SECURITY.md](docs/SECURITY.md) for complete technical specifications.
+---
+
+## MongoDB Schema Overview
+
+All collections use Mongoose `timestamps` (`createdAt`, `updatedAt`) and explicit schema validation:
+
+| Collection | Model | Key Fields & References |
+| :--- | :--- | :--- |
+| `users` | `User` | `name`, `email` (unique), `password` (`bcryptjs`, `select: false`), `role` (`admin` \| `manager` \| `developer`), `avatar` |
+| `projects` | `Project` | `name`, `description`, `key` (unique uppercase), `owner` (`ObjectId -> User`), `members` (`[ObjectId -> User]`), `status` (`active` \| `completed` \| `archived`), `startDate`, `dueDate`, `taskCounter` (`select: false`) |
+| `tasks` | `Task` | `title`, `description`, `taskKey` (unique, e.g. `DTRK-101`), `project` (`ObjectId -> Project`), `createdBy` (`ObjectId -> User`), `assignedTo` (`ObjectId -> User`), `type` (`task` \| `bug` \| `feature`), `priority` (`low` \| `medium` \| `high` \| `critical`), `status` (`todo` \| `in_progress` \| `in_review` \| `done`), `dueDate`, `labels`, `stepsToReproduce`, `environment` |
+| `comments` | `Comment` | `task` (`ObjectId -> Task`), `author` (`ObjectId -> User`), `content` |
+| `activities` | `Activity` | `project` (`ObjectId -> Project`), `task` (`ObjectId -> Task`, optional), `user` (`ObjectId -> User`), `action`, `description` |
 
 ---
 
-## Local Setup Instructions
-
-### Prerequisites
-- Node.js LTS (v20+ or v22+)
-- npm
-- MongoDB Atlas cluster (or local MongoDB URI)
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/bhavyasrik09/frigga.git
-cd frigga/DevTrack
-```
-
-### 2. Configure Backend (`server/`)
-```bash
-cd server
-npm install
-cp .env.example .env
-```
-Edit `server/.env` with your local/Atlas values (never commit `.env`):
-```env
-PORT=5000
-NODE_ENV=development
-CLIENT_URL=http://localhost:5173
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/devtrack?retryWrites=true&w=majority
-JWT_SECRET=<your_random_32+_char_secret>
-JWT_EXPIRES_IN=7d
-```
-Verify database connectivity and start the API server:
-```bash
-npm run test:db
-npm run dev
-```
-
-### 3. Configure Frontend (`client/`)
-```bash
-cd ../client
-npm install
-cp .env.example .env
-```
-Confirm `client/.env`:
-```env
-VITE_API_BASE_URL=http://localhost:5000/api
-```
-Start the Vite development server:
-```bash
-npm run dev
-```
-Open `http://localhost:5173` in your browser.
-
----
-
-## API Documentation
+## API Endpoint Overview
 
 Base URL: `/api` — Protected routes require header `Authorization: Bearer <token>`.
 
@@ -177,70 +164,140 @@ Base URL: `/api` — Protected routes require header `Authorization: Bearer <tok
 
 ---
 
-## Testing Instructions
+## Installation & Setup Instructions
 
-All automated tests run against isolated `mongodb-memory-server` instances and never touch production MongoDB Atlas or real credentials.
+### Prerequisites
+- Node.js LTS (v20+ or v22+)
+- npm
+- MongoDB Atlas cluster (or local MongoDB URI)
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/bhavyasrik09/frigga.git
+cd frigga/DevTrack
+```
+
+### 2. Install Dependencies
+```bash
+# Backend dependencies
+cd server
+npm install
+
+# Frontend dependencies
+cd ../client
+npm install
+```
+
+### 3. Environment Variable Instructions
+
+Never commit `.env` files to Git. Copy the provided `.env.example` templates and fill in your values:
+
+**Backend (`DevTrack/server/.env` from `server/.env.example`):**
+```env
+PORT=5000
+NODE_ENV=development
+CLIENT_URL=http://localhost:5173
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/devtrack?retryWrites=true&w=majority&appName=DevTrack
+JWT_SECRET=<strong_random_secret_min_32_chars>
+JWT_EXPIRES_IN=7d
+```
+
+**Frontend (`DevTrack/client/.env` from `client/.env.example`):**
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+
+### 4. How to Run Backend
+```bash
+cd DevTrack/server
+npm run test:db   # Optional: verify MongoDB Atlas connection
+npm run dev       # Development server with nodemon on http://localhost:5000
+# or: npm start   # Production Node server
+```
+
+### 5. How to Run Frontend
+```bash
+cd DevTrack/client
+npm run dev       # Vite dev server on http://localhost:5173
+# or: npm run build
+```
+
+---
+
+## Testing Instructions & Actual Results
+
+All automated tests run against isolated `mongodb-memory-server` instances and never touch production MongoDB Atlas or real credentials. See [docs/TESTING.md](docs/TESTING.md) for full details.
 
 ### Backend Unit & Integration Tests (Jest + Supertest)
 ```bash
 cd DevTrack/server
 npm test
 ```
+**Actual Observed Result:** `4 test suites passed, 14 tests passed, 0 failed` (`25.318 s`):
+- `tests/auth.test.js`: 6/6 passed (`6.537 s`)
+- `tests/projects.test.js`: 4/4 passed (`5.148 s`)
+- `tests/tasks.test.js`: 3/3 passed (`9.969 s`)
+- `tests/commentsAndActivity.test.js`: 1/1 passed (`1.654 s`)
 
-### Frontend End-to-End Tests (Playwright)
+### Frontend End-to-End Tests (Playwright + Chromium)
 ```bash
 cd DevTrack/client
 npx playwright install chromium   # first time only
 npm run test:e2e
 ```
-Full test coverage matrices and observed results are documented in [docs/TESTING.md](docs/TESTING.md).
+**Actual Observed Result:** `1 passed (11/11 workflows verified), 0 failed` (`14.1 s` total; spec runtime `7.0 s`) covering registration, login, dashboard loading, project creation, task creation, bug reporting, task assignment, task status update, search/filters, comment submission, and logout.
+
+### Frontend Production Build
+```bash
+cd DevTrack/client
+npm run build
+```
+**Actual Observed Result:** Built cleanly in `1.52 s` (`dist/index.html`, CSS `57.05 kB`, JS `867.74 kB`, 0 errors).
 
 ---
 
-## Deployment Instructions
+## Code0 Development Experience
 
-### 1. Database (MongoDB Atlas)
-1. Create an **M0** cluster and database user in MongoDB Atlas.
-2. Allow Render outbound IPs (or `0.0.0.0/0` with strong database user credentials) in **Network Access**.
+> **Note:** Populate each activity below using your **actual** Code0 (`frigga.code0`) VS Code extension sessions before final assessment submission.
 
-### 2. Backend (Render)
-1. Create a **Web Service** pointing to `DevTrack/server`.
-2. **Build Command:** `npm install`
-3. **Start Command:** `npm start`
-4. Set environment variables in Render Dashboard:
-   - `NODE_ENV=production`
-   - `MONGODB_URI=<your_atlas_uri>`
-   - `JWT_SECRET=<strong_random_secret>`
-   - `JWT_EXPIRES_IN=7d`
-   - `CLIENT_URL=https://<your-vercel-app>.vercel.app`
+### Activity 1 — Express API Route & Controller Refinement
+- **Development task:** *[Describe the Express route/controller task worked on with Code0]*
+- **How Code0 assisted:** *[Describe what you asked Code0 and what it suggested or generated]*
+- **What I independently verified:** *[Describe how you tested or reviewed the suggestion]*
+- **Improvements or corrections made:** *[Describe any edits or fixes you applied]*
+- **Final outcome:** *[Summarize the verified result]*
 
-### 3. Frontend (Vercel)
-1. Import the repository in Vercel and set **Root Directory** to `DevTrack/client`.
-2. **Framework Preset:** `Vite` (`npm run build`, output `dist`).
-3. [client/vercel.json](client/vercel.json) is included to rewrite SPA routes to `/index.html`.
-4. Set environment variable in Vercel:
-   - `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api`
+### Activity 2 — Mongoose Schemas & Validation Logic
+- **Development task:** *[Describe the schema/validation task worked on with Code0]*
+- **How Code0 assisted:** *[Describe what you asked Code0 and what it suggested or generated]*
+- **What I independently verified:** *[Describe how you tested or reviewed the suggestion]*
+- **Improvements or corrections made:** *[Describe any edits or fixes you applied]*
+- **Final outcome:** *[Summarize the verified result]*
 
----
+### Activity 3 — Reusable React UI Components
+- **Development task:** *[Describe the React component task worked on with Code0]*
+- **How Code0 assisted:** *[Describe what you asked Code0 and what it suggested or generated]*
+- **What I independently verified:** *[Describe how you tested or reviewed the suggestion]*
+- **Improvements or corrections made:** *[Describe any edits or fixes you applied]*
+- **Final outcome:** *[Summarize the verified result]*
 
-## Screenshots
+### Activity 4 — Debugging Authentication or API Integration
+- **Development task:** *[Describe the debugging task worked on with Code0]*
+- **How Code0 assisted:** *[Describe what you asked Code0 and what it suggested or generated]*
+- **What I independently verified:** *[Describe how you tested or reviewed the suggestion]*
+- **Improvements or corrections made:** *[Describe any edits or fixes you applied]*
+- **Final outcome:** *[Summarize the verified result]*
 
-Add screenshots from your deployed or local instance here before final submission:
+### Activity 5 — Generating or Improving Automated Test Cases
+- **Development task:** *[Describe the Jest/Supertest or Playwright testing task worked on with Code0]*
+- **How Code0 assisted:** *[Describe what you asked Code0 and what it suggested or generated]*
+- **What I independently verified:** *[Describe how you tested or reviewed the suggestion]*
+- **Improvements or corrections made:** *[Describe any edits or fixes you applied]*
+- **Final outcome:** *[Summarize the verified result]*
 
-- `Dashboard (Light & Dark Mode)` — *Add screenshot after deployment*
-- `Projects & Member Management` — *Add screenshot after deployment*
-- `Kanban Board` — *Add screenshot after deployment*
-- `Task Details, Comments & Activity Timeline` — *Add screenshot after deployment*
-
----
-
-## Code0 Development Activities
-
-> **Assessment Note (Frigga Cloud Labs):** This assessment requires documenting actual interactions using the **Code0** (`frigga.code0`) VS Code extension alongside AI-assisted workflow steps.
->
-> - **Verified Tooling:** `frigga.code0` is installed in VS Code on the development machine.
-> - **Developer Log:** Record your Code0 prompts, code reviews, refactoring suggestions, and verification notes directly below as you interact with Code0 in VS Code:
->   - `[Date / Time]` — *Add your Code0 session summary and screenshots/notes here.*
+### Code0 Verification & Outcomes
+- **Overall verification summary:** *[Summarize how Code0 outputs were verified via Postman, `npm test`, `npm run test:e2e`, and manual UI review.]*
+- **Key lessons & outcomes:** *[Summarize where Code0 accelerated development and where manual engineering review caught edge cases.]*
 
 ---
 
@@ -248,5 +305,30 @@ Add screenshots from your deployed or local instance here before final submissio
 
 1. **Browser-Accessible Token Storage:** JWTs are stored in `localStorage` / `sessionStorage` to support cross-origin Vercel + Render deployment with `Authorization: Bearer` headers; single-origin deployments should migrate to `HttpOnly; Secure; SameSite=Strict` cookies.
 2. **Stateless JWT Logout:** Signing out clears the token immediately on the client, but server-side token blocklisting/refresh-token rotation is not yet implemented.
-3. **In-Memory Rate Limiting:** `express-rate-limit` stores counters in memory (suitable for a single Render instance; horizontal scaling requires Redis).
-4. **In-App Notifications & Email:** Notifications reflect the live recent activity feed in the Topbar; email verification, password reset, and WebSocket push notifications are out of scope for this assessment.
+3. **In-Memory Rate Limiting:** `express-rate-limit` uses an in-memory store (suitable for a single Render instance; horizontal scaling requires Redis).
+4. **In-App Notifications & Email:** Notifications reflect the live recent activity feed in the Topbar; email verification, forgot-password flows, and WebSocket push notifications are out of scope for this assessment.
+
+---
+
+## Deployment
+
+### MongoDB Atlas
+1. Create an **M0** cluster and database user in MongoDB Atlas.
+2. Allow Render outbound IPs (or `0.0.0.0/0` with strong credentials) in **Network Access**.
+
+### Backend (Render)
+1. Create a **Web Service** pointing to `DevTrack/server`.
+2. **Build Command:** `npm install`
+3. **Start Command:** `npm start`
+4. Set environment variables: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_URL`.
+
+### Frontend (Vercel)
+1. Import the repository in Vercel with **Root Directory** set to `DevTrack/client`.
+2. **Framework Preset:** `Vite` (`npm run build`, output `dist`).
+3. [client/vercel.json](client/vercel.json) handles SPA route rewrites.
+4. Set `VITE_API_BASE_URL` to your Render API URL (`https://<service>.onrender.com/api`).
+
+### Deployment Links
+- **GitHub Repository:** https://github.com/bhavyasrik09/frigga
+- **Frontend (Vercel):** *Add deployed URL once live*
+- **Backend (Render):** *Add deployed URL once live*
