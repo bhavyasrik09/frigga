@@ -27,12 +27,23 @@ Early-stage engineering teams and student developer squads often coordinate task
 
 ## Screenshots
 
-Add screenshots from your deployed or local instance here before final submission:
+### Login
+![DevTrack Login](docs/screenshots/login.png)
 
-- `Dashboard (Light & Dark Mode)` — *Add screenshot after deployment*
-- `Projects & Member Management` — *Add screenshot after deployment*
-- `Kanban Board` — *Add screenshot after deployment*
-- `Task Details, Comments & Activity Timeline` — *Add screenshot after deployment*
+### Dashboard & Analytics
+![DevTrack Dashboard](docs/screenshots/dashboard.png)
+
+### Projects
+![DevTrack Projects](docs/screenshots/project.png)
+
+### Task Management
+![DevTrack Task Management](docs/screenshots/Taskmanagement.png)
+
+### Kanban Board
+![DevTrack Kanban Board](docs/screenshots/kanban.png)
+
+### Bug Reporting
+![DevTrack Bug Tracking](docs/screenshots/bugs.png)
 
 ---
 
