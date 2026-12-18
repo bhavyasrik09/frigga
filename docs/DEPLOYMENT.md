@@ -72,3 +72,4 @@ This guide explains how to deploy DevTrack to production without committing secr
 3. **Authentication & CORS:** Register a new account and log in on the Vercel URL; confirm no CORS errors in Browser DevTools Network/Console.
 4. **Core CRUD:** Create a project, create a task, report a bug, drag a card on `/kanban`, post a comment, and reload to verify MongoDB Atlas persistence.
 5. **Responsive Layout:** Test desktop (`1280px+`) and mobile (`375px`) viewports in Browser DevTools.
+

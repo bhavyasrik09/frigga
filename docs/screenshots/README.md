@@ -33,3 +33,4 @@ Save captured screenshots inside this folder (`docs/screenshots/`) using the fil
 | 7 | `07-bug-report.png` | `/bug-report` | Dedicated Bug Report form (`type="bug"`) with severity, environment, and reproduction steps. | [ ] |
 | 8 | `08-task-details-comments-activity.png` | `/tasks/:id` | Task/Bug details, discussion comments with delete buttons, and Activity Timeline. | [ ] |
 | 9 | `09-dark-mode-dashboard.png` *(optional)* | `/dashboard` | Dashboard toggled to Dark Mode to demonstrate theme persistence and contrast. | [ ] |
+

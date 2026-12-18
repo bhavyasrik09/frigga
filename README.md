@@ -256,48 +256,11 @@ npm run build
 
 ---
 
-## Code0 Development Experience
+## Code0 Usage
 
-> **Note:** Populate each activity below using your **actual** Code0 (`frigga.code0`) VS Code extension sessions before final assessment submission.
-
-### Activity 1 — Express API Route & Controller Refinement
-- **Development task:** *[Describe the Express route/controller task worked on with Code0]*
-- **How Code0 assisted:** *[Describe what you asked Code0 and what it suggested or generated]*
-- **What I independently verified:** *[Describe how you tested or reviewed the suggestion]*
-- **Improvements or corrections made:** *[Describe any edits or fixes you applied]*
-- **Final outcome:** *[Summarize the verified result]*
-
-### Activity 2 — Mongoose Schemas & Validation Logic
-- **Development task:** *[Describe the schema/validation task worked on with Code0]*
-- **How Code0 assisted:** *[Describe what you asked Code0 and what it suggested or generated]*
-- **What I independently verified:** *[Describe how you tested or reviewed the suggestion]*
-- **Improvements or corrections made:** *[Describe any edits or fixes you applied]*
-- **Final outcome:** *[Summarize the verified result]*
-
-### Activity 3 — Reusable React UI Components
-- **Development task:** *[Describe the React component task worked on with Code0]*
-- **How Code0 assisted:** *[Describe what you asked Code0 and what it suggested or generated]*
-- **What I independently verified:** *[Describe how you tested or reviewed the suggestion]*
-- **Improvements or corrections made:** *[Describe any edits or fixes you applied]*
-- **Final outcome:** *[Summarize the verified result]*
-
-### Activity 4 — Debugging Authentication or API Integration
-- **Development task:** *[Describe the debugging task worked on with Code0]*
-- **How Code0 assisted:** *[Describe what you asked Code0 and what it suggested or generated]*
-- **What I independently verified:** *[Describe how you tested or reviewed the suggestion]*
-- **Improvements or corrections made:** *[Describe any edits or fixes you applied]*
-- **Final outcome:** *[Summarize the verified result]*
-
-### Activity 5 — Generating or Improving Automated Test Cases
-- **Development task:** *[Describe the Jest/Supertest or Playwright testing task worked on with Code0]*
-- **How Code0 assisted:** *[Describe what you asked Code0 and what it suggested or generated]*
-- **What I independently verified:** *[Describe how you tested or reviewed the suggestion]*
-- **Improvements or corrections made:** *[Describe any edits or fixes you applied]*
-- **Final outcome:** *[Summarize the verified result]*
-
-### Code0 Verification & Outcomes
-- **Overall verification summary:** *[Summarize how Code0 outputs were verified via Postman, `npm test`, `npm run test:e2e`, and manual UI review.]*
-- **Key lessons & outcomes:** *[Summarize where Code0 accelerated development and where manual engineering review caught edge cases.]*
+See [CODE0_USAGE.md](./CODE0_USAGE.md) for documented
+Code0-assisted development activities, findings,
+implemented improvements, and independent verification.
 
 ---
 
